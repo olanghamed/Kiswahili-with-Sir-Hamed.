@@ -1,0 +1,12 @@
+name: kiswahili_sir_hamed
+description: Kiswahili learning platform local prototype
+publish_to: none
+version: 2.6.0+26
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.3.2
+flutter:
+  uses-material-design: true
