@@ -277,4 +277,200 @@ class DashboardState extends State<Dashboard>{
  )
  ])
 
- ];
+ ];  int currentPage = 0;
+
+  void lesson(dynamic item, [dynamic extra]) {
+    final content = extra ?? item;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Kiswahili lesson'),
+        content: SingleChildScrollView(
+          child: Text('$content'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void quiz(
+    dynamic title, [
+    dynamic questions,
+    dynamic extra,
+  ]) {
+    final data = questions is List
+        ? questions
+        : extra is List
+            ? extra
+            : <dynamic>[];
+
+    int index = 0;
+    int score = 0;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, update) {
+          if (data.isEmpty) {
+            return AlertDialog(
+              title: Text('$title'),
+              content: const Text(
+                'Your questions will appear here.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () =>
+                      Navigator.pop(dialogContext),
+                  child: const Text('Close'),
+                ),
+              ],
+            );
+          }
+
+          if (index >= data.length) {
+            return AlertDialog(
+              title: const Text('Quiz completed!'),
+              content: Text(
+                'Your score: $score / ${data.length}',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () =>
+                      Navigator.pop(dialogContext),
+                  child: const Text('Done'),
+                ),
+              ],
+            );
+          }
+
+          final q = data[index];
+
+          if (q is! Map) {
+            return AlertDialog(
+              content: const Text('Question format'),
+              actions: [
+                TextButton(
+                  onPressed: () =>
+                      Navigator.pop(dialogContext),
+                  child: const Text('Close'),
+                ),
+              ],
+            );
+          }
+
+          final question =
+              q['question'] ?? q['q'] ?? '';
+          final rawOptions =
+              q['options'] ?? q['a'];
+          final options = rawOptions is List
+              ? rawOptions
+              : <dynamic>[];
+          final answer =
+              q['answer'] ?? q['correct'];
+
+          return AlertDialog(
+            title: Text('Question ${index + 1}'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('$question'),
+                  const SizedBox(height: 12),
+                  for (int i = 0;
+                      i < options.length;
+                      i++)
+                    ListTile(
+                      title: Text('${options[i]}'),
+                      onTap: () {
+                        update(() {
+                          if (answer == i ||
+                              '$answer' ==
+                                  '${options[i]}') {
+                            score++;
+                          }
+                          index++;
+                        });
+                      },
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final allPages = pages();
+
+    final labels = [
+      'Home',
+      'Lessons',
+      'Quizzes',
+      'Ranking',
+      'Profile',
+      'Admin',
+    ];
+
+    final icons = [
+      Icons.home,
+      Icons.book,
+      Icons.quiz,
+      Icons.leaderboard,
+      Icons.person,
+      Icons.settings,
+    ];
+
+    if (allPages.isEmpty) {
+      return const Scaffold(
+        body: Center(
+          child: Text('Welcome to Kiswahili!'),
+        ),
+      );
+    }
+
+    final selected = currentPage < allPages.length
+        ? currentPage
+        : 0;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Kiswahili with Sir Hamed'),
+        centerTitle: true,
+      ),
+      body: SafeArea(
+        child: allPages[selected],
+      ),
+      bottomNavigationBar: allPages.length < 2
+          ? null
+          : BottomNavigationBar(
+              currentIndex: selected,
+              type: BottomNavigationBarType.fixed,
+              onTap: (value) {
+                setState(() {
+                  currentPage = value;
+                });
+              },
+              items: List.generate(
+                allPages.length,
+                (i) => BottomNavigationBarItem(
+                  icon: Icon(
+                    icons[i % icons.length],
+                  ),
+                  label: i < labels.length
+                      ? labels[i]
+                      : 'Page ${i + 1}',
+                ),
+              ),
+            ),
+    );
+  }
+}
