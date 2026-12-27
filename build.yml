@@ -1,0 +1,29 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android project
+        run: |
+          flutter create --platforms=android --org com.hamed --project-name kiswahili_sir_hamed android_template
+          cp -R android_template/android ./android
+          rm -rf android_template
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kiswahili-with-Sir-Hamed-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
